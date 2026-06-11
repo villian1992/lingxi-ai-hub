@@ -1,0 +1,3537 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>灵犀 AI Hub Demo</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #f6fbff;
+        --muted: #b8c7d7;
+        --subtle: #7f91a6;
+        --line: rgba(212, 232, 255, 0.14);
+        --line-strong: rgba(228, 241, 255, 0.26);
+        --paper: #06121b;
+        --panel: rgba(11, 22, 34, 0.76);
+        --panel-2: rgba(18, 38, 55, 0.72);
+        --blue: #79b8ff;
+        --green: #44d6b0;
+        --amber: #f4c96a;
+        --red: #ff7575;
+        --charcoal: #dff7ff;
+        --shadow: 0 26px 80px rgba(0, 0, 0, 0.38);
+        --radius: 14px;
+        --radius-lg: 18px;
+        --focus: 0 0 0 3px rgba(68, 214, 176, 0.24);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        min-width: 320px;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(circle at 50% 6%, rgba(91, 172, 220, 0.38), transparent 28%),
+          radial-gradient(circle at 12% 24%, rgba(36, 120, 139, 0.32), transparent 30%),
+          radial-gradient(circle at 88% 18%, rgba(210, 146, 54, 0.18), transparent 24%),
+          linear-gradient(180deg, #07111b 0%, #092839 46%, #101923 100%);
+        background-size: auto;
+        color: var(--ink);
+        font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+        letter-spacing: 0;
+        overflow-x: hidden;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background:
+          linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+          linear-gradient(180deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+        background-size: 46px 46px;
+        mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.7), transparent 75%);
+      }
+
+      button,
+      input,
+      textarea,
+      select {
+        font: inherit;
+      }
+
+      button {
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+
+      button:focus-visible,
+      input:focus-visible,
+      textarea:focus-visible,
+      select:focus-visible {
+        outline: 1px solid rgba(223, 247, 255, 0.92);
+        outline-offset: 3px;
+        box-shadow: var(--focus);
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      .app {
+        min-height: 100vh;
+        display: block;
+      }
+
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 40;
+        height: 74px;
+        padding: 0 34px;
+        background: rgba(4, 9, 14, 0.72);
+        color: #eef7ff;
+        display: flex;
+        align-items: center;
+        gap: 28px;
+        border-bottom: 1px solid rgba(229, 244, 255, 0.1);
+        backdrop-filter: blur(22px);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0;
+        border-bottom: 0;
+      }
+
+      .brand-mark {
+        width: 38px;
+        height: 38px;
+        border: 1px solid rgba(255, 255, 255, 0.42);
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+        background: linear-gradient(135deg, rgba(68, 214, 176, 0.94), rgba(244, 201, 106, 0.9));
+        color: #04111a;
+        border-radius: 12px;
+        box-shadow: 0 0 36px rgba(68, 214, 176, 0.22);
+      }
+
+      .i0 {
+        width: 1.1em;
+        height: 1.1em;
+        display: inline-block;
+        vertical-align: -0.16em;
+        flex: 0 0 auto;
+      }
+
+      .brand-mark .i0,
+      .file-thumb .i0,
+      .entry-icon .i0,
+      .command-icon .i0,
+      .icon-btn .i0 {
+        width: 22px;
+        height: 22px;
+      }
+
+      .brand-title {
+        font-weight: 760;
+        line-height: 1.15;
+      }
+
+      .brand-sub {
+        color: #8ba4ba;
+        font-size: 12px;
+        margin-top: 3px;
+      }
+
+      .nav {
+        display: none;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .subpage-nav {
+        width: 100%;
+        flex: 1;
+        flex-direction: column;
+        gap: 8px;
+        min-height: 0;
+        overflow: auto;
+      }
+
+      .app.subpage .subpage-nav {
+        display: flex;
+      }
+
+      .subnav-title {
+        color: rgba(246, 251, 255, 0.44);
+        font-size: 12px;
+        font-weight: 760;
+        padding: 10px 10px 4px;
+      }
+
+      .nav button {
+        border: 0;
+        color: #b8c7d7;
+        background: transparent;
+        text-align: left;
+        padding: 9px 12px;
+        border-radius: 999px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        min-width: 0;
+        transition: background 160ms ease, color 160ms ease, transform 160ms ease;
+      }
+
+      .subpage-nav button {
+        width: 100%;
+        border: 1px solid transparent;
+        border-radius: 12px;
+        padding: 10px;
+        justify-content: flex-start;
+        gap: 10px;
+      }
+
+      .subpage-nav button span:last-child {
+        min-width: 0;
+      }
+
+      .subpage-nav button strong,
+      .subpage-nav button small {
+        display: block;
+      }
+
+      .subpage-nav button strong {
+        color: inherit;
+        font-size: 14px;
+        line-height: 1.25;
+      }
+
+      .subpage-nav button small {
+        max-width: 170px;
+        margin-top: 3px;
+        color: rgba(246, 251, 255, 0.5);
+        font-size: 12px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .sidebar-entry-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        display: grid;
+        place-items: center;
+        background: rgba(223, 247, 255, 0.1);
+        border: 1px solid rgba(223, 247, 255, 0.14);
+        flex: 0 0 auto;
+      }
+
+      .sidebar-entry-icon .i0 {
+        width: 19px;
+        height: 19px;
+      }
+
+      .nav button:hover {
+        background: rgba(255, 255, 255, 0.08);
+        color: #f6fbff;
+      }
+
+      .nav button.active {
+        background: rgba(223, 247, 255, 0.14);
+        color: #f6fbff;
+        font-weight: 720;
+      }
+
+      .subpage-nav button.active {
+        border-color: rgba(68, 214, 176, 0.3);
+        background: rgba(68, 214, 176, 0.14);
+      }
+
+      .nav small {
+        color: inherit;
+        opacity: 0.7;
+      }
+
+      .sidebar-bottom {
+        margin-left: auto;
+        margin-top: 0;
+        padding: 8px 10px;
+        border: 1px solid rgba(255, 255, 255, 0.13);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.06);
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .user-chip {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .login-trigger {
+        border: 0;
+        background: transparent;
+        color: var(--ink);
+        padding: 0;
+        text-align: left;
+      }
+
+      .login-trigger:hover .user-name {
+        color: #dff7ff;
+      }
+
+      .logout-btn {
+        display: none;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border: 1px solid rgba(223, 247, 255, 0.16);
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--ink);
+        place-items: center;
+      }
+
+      .sidebar-bottom.logged-in .logout-btn {
+        display: grid;
+      }
+
+      .avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: #dff7ff;
+        color: #07111b;
+        font-weight: 800;
+        flex: 0 0 auto;
+      }
+
+      .user-name {
+        font-weight: 700;
+        font-size: 14px;
+      }
+
+      .user-meta {
+        display: none;
+        color: #8ba4ba;
+        font-size: 12px;
+        margin-top: 2px;
+        max-width: 260px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .sidebar-bottom.logged-in .user-meta {
+        display: block;
+      }
+
+      .app.subpage .sidebar {
+        right: auto;
+        bottom: 0;
+        width: 286px;
+        height: 100vh;
+        padding: 18px 14px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 18px;
+        border-right: 1px solid rgba(229, 244, 255, 0.1);
+        border-bottom: 0;
+      }
+
+      .app.subpage .brand {
+        padding: 0 6px 12px;
+        border-bottom: 1px solid rgba(229, 244, 255, 0.1);
+      }
+
+      .app.subpage .sidebar-bottom {
+        width: 100%;
+        margin: auto 0 0;
+        border-radius: 14px;
+      }
+
+      .app.subpage main {
+        padding: 32px 32px 34px 318px;
+      }
+
+      .sidebar,
+      main {
+        transition: width 180ms ease, padding 180ms ease;
+      }
+
+      .sidebar-collapse-btn {
+        display: none;
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        border: 1px solid rgba(223, 247, 255, 0.14);
+        background: rgba(255, 255, 255, 0.06);
+        color: #dff7ff;
+        place-items: center;
+        flex: 0 0 auto;
+      }
+
+      .app.subpage .sidebar-collapse-btn {
+        display: grid;
+        position: absolute;
+        top: 20px;
+        right: 14px;
+      }
+
+      .app.subpage.sidebar-collapsed .sidebar {
+        width: 84px;
+        padding-inline: 12px;
+        align-items: center;
+      }
+
+      .app.subpage.sidebar-collapsed main {
+        padding-left: 116px;
+      }
+
+      .app.subpage.sidebar-collapsed .brand {
+        width: 100%;
+        justify-content: center;
+        padding-inline: 0;
+      }
+
+      .app.subpage.sidebar-collapsed .brand > div:last-child,
+      .app.subpage.sidebar-collapsed .subnav-title,
+      .app.subpage.sidebar-collapsed .sidebar-entry span:last-child,
+      .app.subpage.sidebar-collapsed .login-trigger > span:not(.avatar) {
+        display: none;
+      }
+
+      .app.subpage.sidebar-collapsed .subpage-nav button {
+        justify-content: center;
+        padding: 10px;
+      }
+
+      .app.subpage.sidebar-collapsed .sidebar-bottom {
+        width: auto;
+        padding: 8px;
+        justify-content: center;
+      }
+
+      .app.subpage.sidebar-collapsed .logout-btn {
+        display: none;
+      }
+
+      .login-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 90;
+        display: none;
+        place-items: center;
+        padding: 24px;
+        background: rgba(1, 6, 10, 0.72);
+        backdrop-filter: blur(18px);
+      }
+
+      .login-modal.show {
+        display: grid;
+      }
+
+      .login-dialog {
+        width: min(460px, 94vw);
+        max-height: calc(100vh - 48px);
+        border: 1px solid rgba(223, 247, 255, 0.18);
+        border-radius: var(--radius-lg);
+        background: linear-gradient(180deg, rgba(12, 25, 39, 0.98), rgba(7, 15, 25, 0.98));
+        box-shadow: 0 30px 90px rgba(0, 0, 0, 0.56);
+        overflow: auto;
+      }
+
+      .login-head,
+      .login-foot {
+        padding: 18px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .login-foot {
+        position: relative;
+        border-top: 1px solid var(--line);
+        border-bottom: 0;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+      }
+
+      .login-head strong {
+        display: block;
+        font-size: 20px;
+      }
+
+      .login-head span {
+        display: none;
+        margin-top: 3px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .login-body {
+        display: grid;
+        gap: 16px;
+        padding: 28px 32px 24px;
+      }
+
+      .qr-panel {
+        display: grid;
+        justify-items: center;
+        gap: 14px;
+      }
+
+      .qr-code {
+        width: 230px;
+        aspect-ratio: 1;
+        display: block;
+        border-radius: 14px;
+        border: 10px solid #ffffff;
+        background: #ffffff;
+        box-shadow: 0 18px 46px rgba(0, 0, 0, 0.36);
+      }
+
+      .qr-caption {
+        color: rgba(246, 251, 255, 0.72);
+        font-size: 13px;
+        text-align: center;
+        line-height: 1.45;
+      }
+
+      .login-guide {
+        display: grid;
+        gap: 8px;
+        text-align: center;
+        color: rgba(246, 251, 255, 0.62);
+        font-size: 13px;
+      }
+
+      .login-guide strong {
+        color: #f6fbff;
+        font-size: 16px;
+      }
+
+      .login-guide span {
+        line-height: 1.5;
+      }
+
+      .login-demo-toggle {
+        position: absolute;
+        left: 16px;
+        bottom: 13px;
+        border: 0;
+        background: transparent;
+        color: rgba(246, 251, 255, 0.34);
+        padding: 4px;
+        font-size: 11px;
+      }
+
+      .login-demo-toggle:hover {
+        color: rgba(246, 251, 255, 0.72);
+      }
+
+      .login-demo-panel {
+        display: none;
+        border: 1px solid rgba(244, 201, 106, 0.18);
+        border-radius: 12px;
+        background: rgba(244, 201, 106, 0.055);
+        padding: 12px;
+        gap: 10px;
+      }
+
+      .login-modal.demo-open .login-demo-panel {
+        display: grid;
+      }
+
+      .login-demo-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        color: rgba(246, 251, 255, 0.58);
+        font-size: 12px;
+      }
+
+      .login-demo-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .login-user-picker {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .login-user-option {
+        border: 1px solid rgba(223, 247, 255, 0.12);
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.045);
+        color: var(--ink);
+        padding: 10px;
+        text-align: center;
+      }
+
+      .login-user-option strong,
+      .login-user-option span {
+        display: block;
+      }
+
+      .login-user-option span {
+        margin-top: 4px;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.35;
+      }
+
+      .login-user-option.active {
+        border-color: rgba(68, 214, 176, 0.48);
+        background: rgba(68, 214, 176, 0.12);
+      }
+
+      .login-status {
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        padding: 0;
+        color: rgba(246, 251, 255, 0.62);
+        text-align: center;
+        font-size: 13px;
+        font-weight: 640;
+      }
+
+      main {
+        min-width: 0;
+        padding: 106px clamp(18px, 3vw, 34px) 34px;
+      }
+
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        gap: 18px;
+        align-items: flex-start;
+        margin-bottom: 24px;
+      }
+
+      .eyebrow {
+        font-size: 12px;
+        color: var(--amber);
+        font-weight: 760;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        font-size: clamp(30px, 4vw, 54px);
+        line-height: 1.02;
+        margin: 8px 0 10px;
+        max-width: 780px;
+        letter-spacing: 0;
+      }
+
+      .lead {
+        color: var(--muted);
+        max-width: 720px;
+        margin: 0;
+        line-height: 1.7;
+      }
+
+      .login-pill {
+        min-width: 210px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: rgba(255, 253, 247, 0.86);
+        padding: 12px 14px;
+        box-shadow: 0 8px 24px rgba(33, 43, 54, 0.08);
+      }
+
+      .login-pill strong {
+        display: block;
+        font-size: 13px;
+      }
+
+      .login-pill span {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .view {
+        display: none;
+      }
+
+      .view.active {
+        display: block;
+      }
+
+      .home-screen {
+        min-height: calc(100vh - 140px);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .home-screen::before,
+      .home-screen::after {
+        content: "";
+        position: absolute;
+        pointer-events: none;
+        border-radius: 999px;
+        filter: blur(10px);
+        opacity: 0.72;
+      }
+
+      .home-screen::before {
+        width: 520px;
+        height: 520px;
+        left: 50%;
+        top: -120px;
+        transform: translateX(-50%);
+        background: radial-gradient(circle, rgba(68, 214, 176, 0.18), transparent 62%);
+      }
+
+      .home-screen::after {
+        width: 760px;
+        height: 260px;
+        left: 50%;
+        top: 120px;
+        transform: translateX(-50%);
+        background: radial-gradient(ellipse, rgba(182, 214, 238, 0.2), transparent 68%);
+      }
+
+      .hero-console {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        place-items: center;
+        text-align: center;
+        min-height: 330px;
+        padding-top: 18px;
+      }
+
+      .home-header-actions {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 8px;
+      }
+
+      .help-entry-btn {
+        min-height: 38px;
+        border: 1px solid rgba(223, 247, 255, 0.14);
+        border-radius: 999px;
+        background: rgba(11, 22, 34, 0.72);
+        color: #f6fbff;
+        padding: 0 14px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 720;
+        backdrop-filter: blur(18px);
+        box-shadow: 0 12px 34px rgba(0, 0, 0, 0.2);
+      }
+
+      .help-entry-btn:hover {
+        border-color: rgba(68, 214, 176, 0.45);
+        background: rgba(68, 214, 176, 0.12);
+      }
+
+      .hero-title {
+        margin: 18px 0 22px;
+        font-size: clamp(34px, 5vw, 66px);
+        line-height: 1.08;
+        letter-spacing: 0;
+        text-shadow: 0 12px 42px rgba(4, 9, 14, 0.7);
+      }
+
+      .command-shell {
+        width: min(960px, 94vw);
+        border: 1px solid rgba(223, 247, 255, 0.14);
+        border-radius: var(--radius-lg);
+        background:
+          linear-gradient(180deg, rgba(20, 31, 48, 0.96), rgba(13, 20, 33, 0.96));
+        box-shadow:
+          0 22px 70px rgba(0, 0, 0, 0.48),
+          inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        padding: 24px 26px 20px;
+        text-align: left;
+      }
+
+      .agent-under-composer {
+        width: min(960px, 94vw);
+        margin: 18px auto 0;
+        text-align: left;
+      }
+
+      .agent-strip-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        color: rgba(246, 251, 255, 0.62);
+        font-size: 13px;
+        margin-bottom: 10px;
+        padding: 0 2px;
+      }
+
+      .agent-strip-head strong {
+        color: #f6fbff;
+        font-size: 15px;
+      }
+
+      .command-input {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        min-height: 88px;
+      }
+
+      .command-input textarea {
+        width: 100%;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        color: #f6fbff;
+        font-size: 24px;
+        line-height: 1.45;
+        padding: 4px 0 0;
+        resize: none;
+        min-height: 88px;
+      }
+
+      .command-input textarea::placeholder {
+        color: rgba(246, 251, 255, 0.48);
+      }
+
+      .command-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        margin-top: 18px;
+      }
+
+      .command-left,
+      .command-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .model-pill,
+      .attach-pill,
+      .command-icon {
+        border: 1px solid rgba(223, 247, 255, 0.12);
+        background: rgba(255, 255, 255, 0.06);
+        color: #d8e8f7;
+        border-radius: 999px;
+        min-height: 36px;
+      }
+
+      .model-pill {
+        padding: 0 13px;
+      }
+
+      .attach-pill {
+        padding: 0 15px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 700;
+      }
+
+      .command-icon {
+        width: 44px;
+        height: 44px;
+        display: grid;
+        place-items: center;
+        font-size: 18px;
+      }
+
+      .command-icon.primary {
+        background: rgba(223, 247, 255, 0.12);
+        color: #f6fbff;
+      }
+
+      .file-chip-row {
+        display: none;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 12px;
+      }
+
+      .file-chip-row.show {
+        display: flex;
+      }
+
+      .file-chip {
+        border: 1px solid rgba(68, 214, 176, 0.34);
+        border-radius: 999px;
+        background: rgba(68, 214, 176, 0.1);
+        color: #dff7ff;
+        padding: 7px 11px;
+        font-size: 13px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        max-width: 100%;
+      }
+
+      .home-dock {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 16px;
+        align-items: stretch;
+        margin-top: 28px;
+      }
+
+      .dock-panel {
+        min-height: 218px;
+        border: 1px solid rgba(223, 247, 255, 0.13);
+        border-radius: var(--radius-lg);
+        background: rgba(11, 22, 34, 0.66);
+        box-shadow: 0 20px 56px rgba(0, 0, 0, 0.32);
+        backdrop-filter: blur(22px);
+        padding: 18px;
+        overflow: hidden;
+      }
+
+      .dock-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: rgba(246, 251, 255, 0.72);
+        font-size: 13px;
+        margin-bottom: 16px;
+      }
+
+      .dock-head strong {
+        color: #f6fbff;
+        font-size: 15px;
+      }
+
+      .recent-stack {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .recent-row {
+        display: grid;
+        grid-template-columns: 56px minmax(0, 1fr) 24px;
+        align-items: center;
+        gap: 14px;
+        color: #f6fbff;
+        width: 100%;
+        border: 1px solid rgba(223, 247, 255, 0.12);
+        background: rgba(255, 255, 255, 0.045);
+        text-align: left;
+        border-radius: 16px;
+        padding: 14px;
+        min-height: 86px;
+        transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
+      }
+
+      .recent-row:hover {
+        border-color: rgba(68, 214, 176, 0.38);
+        background: rgba(68, 214, 176, 0.1);
+        transform: translateY(-1px);
+      }
+
+      .file-thumb {
+        width: 56px;
+        height: 56px;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        background: rgba(223, 247, 255, 0.1);
+        border: 1px solid rgba(223, 247, 255, 0.14);
+        color: #dff7ff;
+        font-weight: 900;
+      }
+
+      .file-thumb.chat-thumb {
+        background: linear-gradient(135deg, rgba(68, 214, 176, 0.2), rgba(121, 184, 255, 0.16));
+        border-color: rgba(68, 214, 176, 0.34);
+      }
+
+      .file-thumb.agent-thumb {
+        background: linear-gradient(135deg, rgba(121, 184, 255, 0.2), rgba(223, 247, 255, 0.1));
+        border-color: rgba(121, 184, 255, 0.32);
+      }
+
+      .file-thumb.image-thumb {
+        background: linear-gradient(135deg, rgba(244, 201, 106, 0.24), rgba(68, 214, 176, 0.12));
+        border-color: rgba(244, 201, 106, 0.34);
+      }
+
+      .file-thumb .i0 {
+        width: 24px;
+        height: 24px;
+      }
+
+      .recent-row > span:nth-child(2) {
+        display: block;
+        color: #f6fbff;
+        font-size: 14px;
+        font-weight: 760;
+        margin-top: 0;
+      }
+
+      .recent-row > span:nth-child(2) span {
+        display: block;
+        margin-top: 2px;
+        color: rgba(246, 251, 255, 0.52);
+        font-size: 12px;
+        font-weight: 500;
+      }
+
+      .recent-row > span:last-child {
+        text-align: right;
+      }
+
+      .recent-enter-icon {
+        display: grid;
+        place-items: center;
+        align-self: center;
+        color: rgba(246, 251, 255, 0.54);
+      }
+
+      .recent-enter-icon .i0 {
+        width: 18px;
+        height: 18px;
+      }
+
+      .entry-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .entry {
+        min-height: 88px;
+        text-align: left;
+        border: 1px solid rgba(223, 247, 255, 0.12);
+        border-radius: var(--radius);
+        background: rgba(255, 255, 255, 0.055);
+        padding: 13px;
+        box-shadow: none;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 12px;
+        color: #f6fbff;
+        transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+      }
+
+      .entry:hover {
+        transform: translateY(-3px);
+        border-color: rgba(68, 214, 176, 0.55);
+        background: rgba(68, 214, 176, 0.12);
+        box-shadow: 0 12px 34px rgba(0, 0, 0, 0.24);
+      }
+
+      .entry.primary {
+        background: linear-gradient(135deg, rgba(68, 214, 176, 0.22), rgba(255, 255, 255, 0.06));
+      }
+
+      .entry.image-entry {
+        background: linear-gradient(135deg, rgba(244, 201, 106, 0.2), rgba(255, 255, 255, 0.06));
+      }
+
+      .entry-label {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px;
+      }
+
+      .entry-main {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        min-width: 0;
+      }
+
+      .entry-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 13px;
+        display: grid;
+        place-items: center;
+        background: rgba(223, 247, 255, 0.12);
+        border: 1px solid rgba(223, 247, 255, 0.16);
+        box-shadow: inset 0 0 24px rgba(255, 255, 255, 0.045);
+      }
+
+      .entry.image-entry .entry-icon {
+        background: rgba(244, 201, 106, 0.16);
+        border-color: rgba(244, 201, 106, 0.25);
+      }
+
+      .entry h2 {
+        margin: 0;
+        font-size: 16px;
+        letter-spacing: 0;
+        word-break: keep-all;
+        white-space: normal;
+      }
+
+      .entry p {
+        display: none;
+        margin: 8px 0 0;
+        color: rgba(246, 251, 255, 0.62);
+        line-height: 1.6;
+        font-size: 14px;
+      }
+
+      .tag {
+        border: 1px solid currentColor;
+        color: var(--green);
+        padding: 3px 8px;
+        border-radius: 999px;
+        font-size: 11px;
+        white-space: nowrap;
+      }
+
+      .entry-foot {
+        color: rgba(246, 251, 255, 0.48);
+        font-size: 12px;
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .metric-strip {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 22px;
+      }
+
+      .metric {
+        border: 1px solid rgba(223, 247, 255, 0.13);
+        border-radius: var(--radius);
+        padding: 16px;
+        background: rgba(255, 255, 255, 0.055);
+      }
+
+      .metric strong {
+        display: block;
+        font-size: 24px;
+      }
+
+      .metric span {
+        color: rgba(246, 251, 255, 0.56);
+        font-size: 13px;
+      }
+
+      .workspace {
+        display: grid;
+        grid-template-columns: 280px minmax(0, 1fr);
+        gap: 14px;
+        align-items: stretch;
+      }
+
+      .panel {
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: rgba(8, 18, 30, 0.78);
+        box-shadow: 0 18px 54px rgba(0, 0, 0, 0.32);
+        min-width: 0;
+        backdrop-filter: blur(18px);
+      }
+
+      .panel-head {
+        padding: 15px 16px;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .panel-title {
+        font-weight: 780;
+      }
+
+      .ghost-btn,
+      .solid-btn {
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius);
+        padding: 8px 11px;
+        background: transparent;
+        color: var(--ink);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        transition: background 160ms ease, transform 160ms ease;
+      }
+
+      .ghost-btn .i0,
+      .solid-btn .i0 {
+        vertical-align: middle;
+      }
+
+      .ghost-btn:hover,
+      .solid-btn:hover {
+        transform: translateY(-1px);
+      }
+
+      .ghost-btn:disabled,
+      .solid-btn:disabled {
+        cursor: not-allowed;
+        opacity: 0.72;
+        transform: none;
+      }
+
+      .solid-btn {
+        background: linear-gradient(135deg, #44d6b0, #dff7ff);
+        color: #06121b;
+        border-color: rgba(223, 247, 255, 0.4);
+        font-weight: 700;
+      }
+
+      .solid-btn.is-loading {
+        gap: 8px;
+      }
+
+      .loading-spinner {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        border: 2px solid rgba(6, 18, 27, 0.25);
+        border-top-color: #06121b;
+        animation: spin 820ms linear infinite;
+      }
+
+      .history-list {
+        display: grid;
+        gap: 8px;
+        padding: 12px;
+        max-height: 620px;
+        overflow: auto;
+      }
+
+      .history-item {
+        width: 100%;
+        text-align: left;
+        border: 1px solid transparent;
+        border-radius: var(--radius);
+        background: transparent;
+        color: var(--ink);
+        padding: 11px;
+      }
+
+      .history-item:hover {
+        background: rgba(255, 255, 255, 0.06);
+      }
+
+      .history-item.active {
+        background: rgba(68, 214, 176, 0.13);
+        border-color: rgba(68, 214, 176, 0.38);
+      }
+
+      .history-item strong {
+        display: block;
+        color: var(--ink);
+        font-size: 14px;
+        margin-bottom: 3px;
+      }
+
+      .history-item span {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.45;
+      }
+
+      .stage {
+        min-height: 650px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .mode-bar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .mode-bar strong {
+        min-width: 0;
+      }
+
+      .panel-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+
+      .export-md-btn {
+        min-height: 34px;
+        padding-inline: 10px;
+        font-size: 13px;
+        white-space: nowrap;
+      }
+
+      .export-md-btn .i0 {
+        width: 17px;
+        height: 17px;
+      }
+
+      .select {
+        border: 1px solid var(--line-strong);
+        background: rgba(255, 255, 255, 0.06);
+        border-radius: var(--radius);
+        padding: 8px 10px;
+        color: var(--ink);
+        max-width: 100%;
+      }
+
+      .chat-body {
+        padding: 16px;
+        display: grid;
+        gap: 12px;
+        flex: 1;
+        align-content: start;
+        min-height: 0;
+        overflow-y: auto;
+      }
+
+      .message {
+        max-width: 78%;
+        border-radius: var(--radius);
+        padding: 12px 14px;
+        line-height: 1.65;
+        font-size: 14px;
+      }
+
+      .message.user {
+        justify-self: end;
+        background: #dff7ff;
+        color: #06121b;
+      }
+
+      .message.assistant {
+        justify-self: start;
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid rgba(223, 247, 255, 0.12);
+      }
+
+      .message.rich {
+        max-width: min(88%, 820px);
+        display: grid;
+        gap: 12px;
+      }
+
+      .ai-reply-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: rgba(246, 251, 255, 0.58);
+        font-size: 12px;
+      }
+
+      .model-avatar {
+        width: 30px;
+        height: 30px;
+        border-radius: 10px;
+        display: grid;
+        place-items: center;
+        color: #06121b;
+        font-weight: 900;
+        flex: 0 0 auto;
+      }
+
+      .model-avatar.gpt {
+        background: linear-gradient(135deg, #dff7ff, #44d6b0);
+      }
+
+      .model-avatar.qwen {
+        background: linear-gradient(135deg, #79b8ff, #dff7ff);
+      }
+
+      .model-avatar.doubao {
+        background: linear-gradient(135deg, #f4c96a, #dff7ff);
+      }
+
+      .ai-reply-head strong {
+        display: block;
+        color: #f6fbff;
+        font-size: 13px;
+      }
+
+      .capability-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .capability-chip {
+        border: 1px solid rgba(68, 214, 176, 0.24);
+        border-radius: 999px;
+        background: rgba(68, 214, 176, 0.09);
+        color: #dff7ff;
+        padding: 5px 9px;
+        font-size: 12px;
+        font-weight: 720;
+      }
+
+      .code-block {
+        border: 1px solid rgba(223, 247, 255, 0.14);
+        border-radius: 12px;
+        background: rgba(2, 8, 13, 0.58);
+        overflow: hidden;
+      }
+
+      .code-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 12px;
+        color: rgba(246, 251, 255, 0.58);
+        border-bottom: 1px solid rgba(223, 247, 255, 0.1);
+        font-size: 12px;
+      }
+
+      .copy-code-btn {
+        border: 1px solid rgba(223, 247, 255, 0.14);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.055);
+        color: #dff7ff;
+        min-height: 28px;
+        padding: 0 9px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        font-size: 12px;
+        font-weight: 720;
+      }
+
+      .copy-code-btn:hover {
+        background: rgba(68, 214, 176, 0.12);
+        border-color: rgba(68, 214, 176, 0.32);
+      }
+
+      .code-block pre {
+        margin: 0;
+        padding: 13px 14px;
+        overflow-x: auto;
+        color: #dff7ff;
+        font: 12px/1.65 "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      }
+
+      .summary-card,
+      .thinking-panel,
+      .csv-download-card {
+        border: 1px solid rgba(223, 247, 255, 0.14);
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.045);
+        padding: 12px;
+      }
+
+      .thinking-panel {
+        color: rgba(246, 251, 255, 0.76);
+      }
+
+      .thinking-panel summary {
+        cursor: pointer;
+        color: #dff7ff;
+        font-weight: 780;
+      }
+
+      .thinking-panel ol {
+        margin: 10px 0 0;
+        padding-left: 20px;
+      }
+
+      .thinking-panel li {
+        margin: 5px 0;
+      }
+
+      .csv-download-card {
+        display: grid;
+        grid-template-columns: 38px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .file-icon-box {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        display: grid;
+        place-items: center;
+        background: rgba(244, 201, 106, 0.14);
+        border: 1px solid rgba(244, 201, 106, 0.28);
+      }
+
+      .csv-download-card strong,
+      .summary-card strong {
+        display: block;
+        color: #f6fbff;
+        font-size: 14px;
+      }
+
+      .csv-download-card span,
+      .summary-card span {
+        display: block;
+        color: rgba(246, 251, 255, 0.56);
+        font-size: 12px;
+        margin-top: 2px;
+      }
+
+      .csv-download-link {
+        color: var(--green);
+        font-size: 12px;
+        font-weight: 760;
+        text-decoration: none;
+        white-space: nowrap;
+      }
+
+      .csv-download-link:hover {
+        color: #dff7ff;
+      }
+
+      .summary-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+
+      .summary-table th,
+      .summary-table td {
+        padding: 8px 6px;
+        border-bottom: 1px solid rgba(223, 247, 255, 0.1);
+        text-align: left;
+        vertical-align: top;
+      }
+
+      .summary-table th {
+        color: rgba(246, 251, 255, 0.54);
+        font-size: 12px;
+      }
+
+      .summary-table td {
+        color: rgba(246, 251, 255, 0.82);
+      }
+
+      .composer {
+        border-top: 1px solid var(--line);
+        padding: 14px;
+      }
+
+      .composer textarea,
+      .prompt-box textarea {
+        resize: none;
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius);
+        padding: 11px 12px;
+        background: rgba(255, 255, 255, 0.06);
+        min-height: 44px;
+        color: var(--ink);
+        width: 100%;
+      }
+
+      .chat-command-shell {
+        width: 100%;
+        border: 1px solid rgba(223, 247, 255, 0.14);
+        border-radius: var(--radius-lg);
+        background: linear-gradient(180deg, rgba(20, 31, 48, 0.96), rgba(13, 20, 33, 0.96));
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        padding: 15px;
+      }
+
+      .chat-command-input {
+        min-height: 58px;
+      }
+
+      .chat-command-input textarea {
+        border: 0;
+        outline: 0;
+        background: transparent;
+        font-size: 17px;
+        line-height: 1.5;
+        min-height: 58px;
+        padding: 2px 0 0;
+      }
+
+      .chat-model-pill {
+        min-width: 170px;
+      }
+
+      .image-layout {
+        display: grid;
+        grid-template-columns: 390px minmax(0, 1fr);
+        gap: 14px;
+      }
+
+      .prompt-box {
+        padding: 16px;
+        display: grid;
+        gap: 13px;
+      }
+
+      .field {
+        display: grid;
+        gap: 6px;
+      }
+
+      .field label {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .field input {
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius);
+        padding: 10px 11px;
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--ink);
+      }
+
+      .model-tabs,
+      .segmented {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .model-tab,
+      .segment {
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius);
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--muted);
+        padding: 8px 11px;
+      }
+
+      .model-tab.active,
+      .segment.active {
+        background: #267f68;
+        border-color: #267f68;
+        color: #fffdf7;
+        font-weight: 760;
+      }
+
+      .fallback-status {
+        min-height: 42px;
+        border: 1px solid rgba(223, 247, 255, 0.18);
+        border-radius: var(--radius);
+        background: rgba(255, 255, 255, 0.045);
+        color: rgba(246, 251, 255, 0.7);
+        padding: 9px 11px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 720;
+      }
+
+      .fallback-status .i0 {
+        width: 18px;
+        height: 18px;
+      }
+
+      .inline-fields {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      .upload-box {
+        min-height: 128px;
+        border: 1px dashed var(--line-strong);
+        border-radius: var(--radius);
+        background: rgba(255, 255, 255, 0.04);
+        display: grid;
+        place-items: center;
+        text-align: center;
+        color: var(--muted);
+        padding: 16px;
+      }
+
+      .upload-box strong {
+        display: block;
+        color: var(--green);
+        font-size: 24px;
+        margin-bottom: 8px;
+      }
+
+      .image-results {
+        padding: 16px;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .image-main {
+        min-height: 680px;
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr) auto auto;
+      }
+
+      .current-results {
+        padding: 16px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 14px;
+        align-content: start;
+        transition: max-height 180ms ease;
+      }
+
+      .image-main.history-expanded .current-results {
+        max-height: 260px;
+        overflow: auto;
+      }
+
+      .current-results.empty {
+        display: grid;
+        grid-template-columns: 1fr;
+        place-items: center;
+      }
+
+      .current-results.loading {
+        grid-template-columns: 1fr;
+      }
+
+      .empty-generation {
+        min-height: 460px;
+        width: 100%;
+        border: 1px dashed rgba(223, 247, 255, 0.18);
+        border-radius: var(--radius-lg);
+        background:
+          radial-gradient(circle at 50% 30%, rgba(68, 214, 176, 0.15), transparent 32%),
+          rgba(255, 255, 255, 0.035);
+        display: grid;
+        place-items: center;
+        text-align: center;
+        color: rgba(246, 251, 255, 0.62);
+      }
+
+      .image-main.history-expanded .empty-generation,
+      .image-main.history-expanded .generation-loading {
+        min-height: 220px;
+      }
+
+      .empty-generation strong {
+        display: block;
+        color: #f6fbff;
+        font-size: 22px;
+        margin-bottom: 8px;
+      }
+
+      .generation-loading {
+        min-height: 460px;
+        width: 100%;
+        border: 1px solid rgba(68, 214, 176, 0.24);
+        border-radius: var(--radius-lg);
+        background:
+          radial-gradient(circle at 50% 26%, rgba(68, 214, 176, 0.2), transparent 34%),
+          rgba(255, 255, 255, 0.045);
+        display: grid;
+        place-items: center;
+        text-align: center;
+        color: rgba(246, 251, 255, 0.64);
+        overflow: hidden;
+        position: relative;
+      }
+
+      .generation-loading::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(110deg, transparent 20%, rgba(223, 247, 255, 0.08) 46%, transparent 72%);
+        animation: shimmer 1.4s ease-in-out infinite;
+      }
+
+      .loading-mark {
+        width: 58px;
+        height: 58px;
+        border-radius: 18px;
+        margin: 0 auto 14px;
+        display: grid;
+        place-items: center;
+        background: rgba(68, 214, 176, 0.14);
+        border: 1px solid rgba(68, 214, 176, 0.34);
+        position: relative;
+      }
+
+      .loading-mark::after {
+        content: "";
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 3px solid rgba(223, 247, 255, 0.22);
+        border-top-color: #dff7ff;
+        animation: spin 820ms linear infinite;
+      }
+
+      .loading-copy {
+        position: relative;
+      }
+
+      .loading-copy strong {
+        display: block;
+        color: #f6fbff;
+        font-size: 22px;
+        margin-bottom: 8px;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @keyframes shimmer {
+        0% {
+          transform: translateX(-100%);
+        }
+        100% {
+          transform: translateX(100%);
+        }
+      }
+
+      .image-history-list {
+        padding: 10px 16px 16px;
+        display: grid;
+        gap: 8px;
+        max-height: 168px;
+        overflow: auto;
+        transition: max-height 180ms ease;
+      }
+
+      .image-main.history-expanded .image-history-list {
+        max-height: 380px;
+      }
+
+      .image-history-item {
+        border: 1px solid rgba(223, 247, 255, 0.1);
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.04);
+        padding: 10px 12px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .image-history-item strong {
+        font-size: 13px;
+      }
+
+      .image-history-item span {
+        color: var(--muted);
+        font-size: 12px;
+        display: block;
+        margin-top: 2px;
+      }
+
+      .image-card {
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: rgba(255, 255, 255, 0.055);
+        overflow: hidden;
+      }
+
+      .image-card.featured .thumb {
+        min-height: 300px;
+      }
+
+      .thumb {
+        min-height: 154px;
+        display: grid;
+        place-items: center;
+        color: rgba(255, 253, 247, 0.92);
+        font-weight: 800;
+        font-size: 20px;
+      }
+
+      .thumb.one {
+        background: linear-gradient(135deg, #263241, #1e8f72);
+      }
+
+      .thumb.two {
+        background: linear-gradient(135deg, #8b3f26, #d7a54f);
+      }
+
+      .thumb.three {
+        background: linear-gradient(135deg, #233b5f, #8eb2c4);
+      }
+
+      .image-meta {
+        padding: 12px;
+      }
+
+      .image-meta strong {
+        display: block;
+        font-size: 14px;
+      }
+
+      .image-meta span {
+        color: var(--muted);
+        font-size: 12px;
+        display: block;
+        margin-top: 4px;
+      }
+
+      .image-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 10px;
+      }
+
+      .icon-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        border: 1px solid var(--line-strong);
+        background: rgba(255, 255, 255, 0.06);
+        display: grid;
+        place-items: center;
+        color: var(--ink);
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+
+      .table th,
+      .table td {
+        text-align: left;
+        padding: 12px 10px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .table th {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 720;
+      }
+
+      .bar-row {
+        display: grid;
+        gap: 8px;
+        padding: 16px;
+      }
+
+      .bar {
+        display: grid;
+        gap: 5px;
+      }
+
+      .bar-top {
+        display: flex;
+        justify-content: space-between;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .track {
+        height: 9px;
+        background: #e7e1d6;
+        border-radius: 999px;
+        overflow: hidden;
+      }
+
+      .fill {
+        height: 100%;
+        background: var(--charcoal);
+      }
+
+      .toast {
+        position: fixed;
+        right: 18px;
+        bottom: 18px;
+        background: #202b39;
+        color: #f6f1e8;
+        border-radius: var(--radius);
+        padding: 11px 13px;
+        box-shadow: var(--shadow);
+        opacity: 0;
+        transform: translateY(10px);
+        pointer-events: none;
+        transition: opacity 180ms ease, transform 180ms ease;
+        font-size: 14px;
+      }
+
+      .toast.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .image-lightbox {
+        position: fixed;
+        inset: 0;
+        z-index: 80;
+        display: none;
+        place-items: center;
+        background: rgba(1, 6, 10, 0.78);
+        backdrop-filter: blur(18px);
+        padding: 28px;
+      }
+
+      .image-lightbox.show {
+        display: grid;
+      }
+
+      .lightbox-card {
+        width: min(960px, 94vw);
+        border: 1px solid rgba(223, 247, 255, 0.18);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        background: rgba(9, 18, 29, 0.94);
+        box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55);
+      }
+
+      .lightbox-image {
+        min-height: 540px;
+        display: grid;
+        place-items: center;
+        font-size: 34px;
+        font-weight: 900;
+      }
+
+      .lightbox-foot {
+        padding: 16px 18px;
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        align-items: center;
+      }
+
+      @media (max-width: 1180px) {
+        .entry-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .recent-stack {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .workspace,
+        .image-layout,
+        .home-dock {
+          grid-template-columns: 1fr;
+        }
+
+        .stage {
+          min-height: 540px;
+        }
+      }
+
+      @media (max-width: 760px) {
+        .app {
+          grid-template-columns: 1fr;
+        }
+
+        .sidebar {
+          position: static;
+          height: auto;
+          padding: 14px;
+          flex-wrap: wrap;
+          gap: 14px;
+        }
+
+        main {
+          padding-top: 28px;
+        }
+
+        .brand {
+          min-width: 100%;
+        }
+
+        .app.subpage .sidebar {
+          position: static;
+          width: auto;
+          height: auto;
+          padding: 14px;
+          border-right: 0;
+          border-bottom: 1px solid rgba(229, 244, 255, 0.1);
+        }
+
+        .app.subpage.sidebar-collapsed .sidebar {
+          width: auto;
+          align-items: stretch;
+        }
+
+        .app.subpage.sidebar-collapsed .brand > div:last-child,
+        .app.subpage.sidebar-collapsed .subnav-title,
+        .app.subpage.sidebar-collapsed .sidebar-entry span:last-child,
+        .app.subpage.sidebar-collapsed .login-trigger > span:not(.avatar) {
+          display: block;
+        }
+
+        .app.subpage .sidebar-collapse-btn {
+          display: none;
+        }
+
+        .app.subpage main {
+          padding: 28px 14px 34px;
+        }
+
+        .nav {
+          order: 3;
+          width: 100%;
+        }
+
+        .subpage-nav {
+          flex: 0 0 auto;
+        }
+
+        .nav button {
+          width: 100%;
+          justify-content: center;
+        }
+
+        .subpage-nav button {
+          justify-content: flex-start;
+        }
+
+        .sidebar-bottom {
+          margin-left: 0;
+          margin-right: auto;
+          max-width: 100%;
+        }
+
+        .user-meta {
+          max-width: min(64vw, 360px);
+        }
+
+        .topbar {
+          flex-direction: column;
+        }
+
+        .login-pill {
+          width: 100%;
+        }
+
+        .entry-grid,
+        .recent-stack,
+        .metric-strip,
+        .image-results {
+          grid-template-columns: 1fr;
+        }
+
+        .command-shell {
+          padding: 18px;
+        }
+
+        .command-input textarea {
+          font-size: 18px;
+        }
+
+        .command-toolbar {
+          align-items: stretch;
+          flex-direction: column;
+        }
+
+        .command-left,
+        .command-right {
+          width: 100%;
+        }
+
+        .command-left .model-pill {
+          flex: 1 1 170px;
+        }
+
+        .command-right .command-icon {
+          margin-left: auto;
+        }
+
+        .hero-console {
+          min-height: 420px;
+        }
+
+        .entry.primary {
+          grid-column: span 1;
+        }
+
+        .message {
+          max-width: 94%;
+        }
+      }
+
+      @media (max-width: 540px) {
+        main {
+          padding-inline: 14px;
+        }
+
+        .hero-console {
+          min-height: 360px;
+        }
+
+        .hero-title {
+          font-size: clamp(30px, 11vw, 42px);
+        }
+
+        .command-input {
+          gap: 10px;
+        }
+
+        .attach-pill {
+          width: 100%;
+          justify-content: center;
+        }
+
+        .inline-fields {
+          grid-template-columns: 1fr;
+        }
+
+        .composer {
+          grid-template-columns: 1fr;
+        }
+
+        .lightbox-image {
+          min-height: 320px;
+          font-size: 24px;
+          text-align: center;
+          padding: 18px;
+        }
+
+        .lightbox-foot {
+          align-items: stretch;
+          flex-direction: column;
+        }
+
+        .login-modal {
+          padding: 14px;
+        }
+
+        .login-body {
+          grid-template-columns: 1fr;
+          padding: 18px;
+        }
+
+        .login-head,
+        .login-foot {
+          padding: 16px;
+        }
+
+        .login-user-picker {
+          grid-template-columns: 1fr;
+        }
+
+        .qr-code {
+          width: min(170px, 62vw);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">
+            <img class="i0" src="https://api.iconify.design/lucide/sparkles.svg?color=%2304111a&width=24&height=24" alt="" aria-hidden="true" />
+          </div>
+          <div>
+            <div class="brand-title">灵犀 AI Hub</div>
+          </div>
+        </div>
+
+        <button type="button" class="sidebar-collapse-btn" id="sidebarCollapseBtn" title="收起侧边栏" aria-label="收起侧边栏">
+          <img class="i0" src="https://api.iconify.design/lucide/panel-left-close.svg?color=%23dff7ff&width=18&height=18" alt="" aria-hidden="true" />
+        </button>
+
+        <nav class="nav subpage-nav" aria-label="二级页面快捷入口">
+          <div class="subnav-title">快捷入口</div>
+          <button type="button" class="sidebar-entry" data-entry-shortcut="model-chat">
+            <span class="sidebar-entry-icon"><img class="i0" src="https://api.iconify.design/lucide/messages-square.svg?color=%23dff7ff&width=19&height=19" alt="" aria-hidden="true" /></span>
+            <span><strong>Smart Chat</strong><small>通用对话</small></span>
+          </button>
+          <button type="button" class="sidebar-entry" data-entry-shortcut="image-center">
+            <span class="sidebar-entry-icon"><img class="i0" src="https://api.iconify.design/lucide/image-plus.svg?color=%23dff7ff&width=19&height=19" alt="" aria-hidden="true" /></span>
+            <span><strong>生图中心</strong><small>图片生成</small></span>
+          </button>
+          <button type="button" class="sidebar-entry" data-entry-shortcut="product-news">
+            <span class="sidebar-entry-icon"><img class="i0" src="https://api.iconify.design/lucide/radar.svg?color=%23dff7ff&width=19&height=19" alt="" aria-hidden="true" /></span>
+            <span><strong>产品动态助手</strong><small>产品与竞品动态</small></span>
+          </button>
+          <button type="button" class="sidebar-entry" data-entry-shortcut="data-analyst">
+            <span class="sidebar-entry-icon"><img class="i0" src="https://api.iconify.design/lucide/chart-column-increasing.svg?color=%23dff7ff&width=19&height=19" alt="" aria-hidden="true" /></span>
+            <span><strong>天玑大师</strong><small>指标与经营分析</small></span>
+          </button>
+        </nav>
+
+        <div class="sidebar-bottom" id="authBox">
+          <button type="button" class="user-chip login-trigger" id="loginTrigger" aria-label="钉钉扫码登录">
+            <span class="avatar" id="loginAvatar">
+              <img class="i0" src="https://api.iconify.design/lucide/scan-line.svg?color=%2307111b&width=20&height=20" alt="" aria-hidden="true" />
+            </span>
+            <span>
+              <span class="user-name" id="loginUserName">钉钉扫码登录</span>
+              <span class="user-meta" id="loginUserDept"></span>
+            </span>
+          </button>
+          <button type="button" class="logout-btn" id="logoutBtn" title="退出登录" aria-label="退出登录">
+            <img class="i0" src="https://api.iconify.design/lucide/log-out.svg?color=%23dff7ff&width=17&height=17" alt="" aria-hidden="true" />
+          </button>
+        </div>
+      </aside>
+
+      <main>
+        <section id="home" class="view active home-screen" aria-labelledby="homeTitle">
+          <div class="home-header-actions">
+            <button type="button" class="help-entry-btn" id="helpCenterBtn" aria-label="帮助中心">
+              <img class="i0" src="https://api.iconify.design/lucide/circle-help.svg?color=%23dff7ff&width=18&height=18" alt="" aria-hidden="true" />
+              帮助中心
+            </button>
+          </div>
+          <div class="hero-console">
+            <div>
+              <h1 class="hero-title" id="homeTitle">下午好，即刻开始对话</h1>
+              <div class="command-shell">
+                <div class="command-input">
+                  <textarea id="homeChatInput" rows="2" aria-label="AI 对话输入" placeholder="输入问题，直接开始对话..."></textarea>
+	                </div>
+	                <div class="file-chip-row" id="homeFileChips">
+	                  <span class="file-chip"><img class="i0" src="https://api.iconify.design/lucide/file-text.svg?color=%23dff7ff&width=18&height=18" alt="" aria-hidden="true" /> 市场活动Brief.pdf</span>
+	                  <span class="file-chip"><img class="i0" src="https://api.iconify.design/lucide/sheet.svg?color=%23dff7ff&width=18&height=18" alt="" aria-hidden="true" /> 上周数据.xlsx</span>
+	                </div>
+                <div class="command-toolbar">
+                  <div class="command-left">
+	                    <button type="button" class="attach-pill" id="homeAttachBtn">
+	                      <img class="i0" src="https://api.iconify.design/lucide/plus.svg?color=%23dff7ff&width=18&height=18" alt="" aria-hidden="true" />
+	                      添加文件
+	                    </button>
+                    <select class="model-pill" id="homeModelSelect" aria-label="首页模型切换">
+                      <option value="GPT-4o">Smart · GPT-4o</option>
+                      <option value="千问 Qwen-Max">千问 Qwen-Max</option>
+                      <option value="豆包 Doubao">豆包 Doubao</option>
+                    </select>
+	                    <button type="button" class="command-icon" title="更多操作" aria-label="更多操作">
+	                      <img class="i0" src="https://api.iconify.design/lucide/ellipsis.svg?color=%23dff7ff&width=22&height=22" alt="" aria-hidden="true" />
+	                    </button>
+	                  </div>
+	                  <div class="command-right">
+	                    <button type="button" class="command-icon primary" id="homeChatSend" title="开始对话" aria-label="开始对话">
+	                      <img class="i0" src="https://api.iconify.design/lucide/arrow-up.svg?color=%23dff7ff&width=22&height=22" alt="" aria-hidden="true" />
+	                    </button>
+	                  </div>
+	                </div>
+	              </div>
+              <section class="agent-under-composer" aria-labelledby="entryGridTitle">
+                <div class="agent-strip-head">
+                  <strong id="entryGridTitle">Smart Agent</strong>
+                  <span>生图 · 智能体</span>
+                </div>
+                <div class="entry-grid" id="entryGrid"></div>
+              </section>
+	            </div>
+	          </div>
+
+          <div class="home-dock">
+            <section class="dock-panel" aria-labelledby="recentWorkTitle">
+              <div class="dock-head">
+                <strong id="recentWorkTitle">最近聊天记录</strong>
+                <span>快速继续</span>
+              </div>
+              <div class="recent-stack">
+                <button type="button" class="recent-row" data-entry-shortcut="model-chat">
+	                  <span class="file-thumb chat-thumb"><img class="i0" src="https://api.iconify.design/lucide/message-circle-more.svg?color=%23dff7ff&width=22&height=22" alt="" aria-hidden="true" /></span>
+                  <span>市场活动方案整理 <span>Smart Chat · 8 条消息</span></span>
+                  <span class="recent-enter-icon"><img class="i0" src="https://api.iconify.design/lucide/chevron-right.svg?color=%23dff7ff&width=18&height=18" alt="" aria-hidden="true" /></span>
+                </button>
+                <button type="button" class="recent-row" data-entry-shortcut="data-analyst">
+	                  <span class="file-thumb agent-thumb"><img class="i0" src="https://api.iconify.design/lucide/chart-column-increasing.svg?color=%23dff7ff&width=22&height=22" alt="" aria-hidden="true" /></span>
+                  <span>渠道转化率异常分析 <span>天玑大师 · 12 条消息</span></span>
+                  <span class="recent-enter-icon"><img class="i0" src="https://api.iconify.design/lucide/chevron-right.svg?color=%23dff7ff&width=18&height=18" alt="" aria-hidden="true" /></span>
+                </button>
+                <button type="button" class="recent-row" data-entry-shortcut="image-center">
+	                  <span class="file-thumb image-thumb"><img class="i0" src="https://api.iconify.design/lucide/image-plus.svg?color=%23dff7ff&width=22&height=22" alt="" aria-hidden="true" /></span>
+                  <span>门户发布海报 <span>即梦 Jimeng · 3 张结果</span></span>
+                  <span class="recent-enter-icon"><img class="i0" src="https://api.iconify.design/lucide/chevron-right.svg?color=%23dff7ff&width=18&height=18" alt="" aria-hidden="true" /></span>
+                </button>
+              </div>
+            </section>
+	          </div>
+	        </section>
+
+        <section id="chat" class="view" aria-labelledby="workspaceTitle">
+          <div class="topbar">
+            <div>
+              <div class="eyebrow" id="chatType">对话工作区</div>
+              <h1 id="workspaceTitle">Smart Chat</h1>
+              <p class="lead" id="workspaceLead">选择模型后开始对话，历史只归属当前入口。</p>
+            </div>
+            <button type="button" class="ghost-btn" data-view-target="home">返回工作台</button>
+          </div>
+
+          <div class="workspace">
+            <aside class="panel" aria-label="我的历史">
+              <div class="panel-head">
+                <div class="panel-title">我的历史</div>
+                <button type="button" class="ghost-btn" id="newConversationBtn">新建</button>
+              </div>
+              <div class="history-list" id="historyList"></div>
+            </aside>
+
+            <section class="panel stage">
+              <div class="panel-head">
+                <div class="mode-bar">
+                  <strong id="activeConversationTitle">新对话</strong>
+                </div>
+                <div class="panel-actions">
+                  <button type="button" class="ghost-btn export-md-btn" id="exportConversationBtn" title="导出当前聊天记录" aria-label="导出当前聊天记录">
+                    <img class="i0" src="https://api.iconify.design/lucide/download.svg?color=%23dff7ff&width=17&height=17" alt="" aria-hidden="true" />
+                    导出聊天记录
+                  </button>
+                </div>
+              </div>
+              <div class="chat-body" id="chatBody"></div>
+              <div class="composer">
+                <div class="chat-command-shell">
+                  <div class="command-input chat-command-input">
+                    <textarea id="chatInput" rows="1" aria-label="当前对话输入" placeholder="输入要问的问题，或让当前智能体继续处理任务"></textarea>
+                  </div>
+                  <div class="file-chip-row" id="chatFileChips">
+                    <span class="file-chip"><img class="i0" src="https://api.iconify.design/lucide/file-text.svg?color=%23dff7ff&width=18&height=18" alt="" aria-hidden="true" /> 需求说明.docx</span>
+                    <span class="file-chip"><img class="i0" src="https://api.iconify.design/lucide/sheet.svg?color=%23dff7ff&width=18&height=18" alt="" aria-hidden="true" /> 数据样例.xlsx</span>
+                  </div>
+                  <div class="command-toolbar">
+                    <div class="command-left">
+                      <button type="button" class="attach-pill" id="chatAttachBtn">
+                        <img class="i0" src="https://api.iconify.design/lucide/paperclip.svg?color=%23dff7ff&width=18&height=18" alt="" aria-hidden="true" />
+                        添加文件
+                      </button>
+                      <select class="model-pill chat-model-pill" id="modelSelect" aria-label="模型选择"></select>
+                    </div>
+                    <div class="command-right">
+                      <button type="button" class="command-icon primary" id="sendBtn" title="发送" aria-label="发送">
+                        <img class="i0" src="https://api.iconify.design/lucide/arrow-up.svg?color=%23dff7ff&width=22&height=22" alt="" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section id="image" class="view" aria-labelledby="imageTitle">
+          <div class="topbar">
+            <div>
+              <div class="eyebrow">生图工作区</div>
+              <h1 id="imageTitle">生图中心</h1>
+              <p class="lead">不同生图模型并列切换。一期演示多厂商入口与生成记录，即梦作为独立 REST 适配器优先接入。</p>
+            </div>
+            <button type="button" class="ghost-btn" data-view-target="home">返回工作台</button>
+          </div>
+
+          <div class="image-layout">
+            <section class="panel">
+              <div class="panel-head">
+                <div class="panel-title">生成参数</div>
+                <span class="tag">独立 REST</span>
+              </div>
+              <div class="prompt-box">
+                <div class="field">
+                  <label>生图模型</label>
+                  <div class="model-tabs" id="imageModelTabs" role="group" aria-label="生图模型">
+                    <button type="button" class="model-tab active" data-model="即梦 Jimeng" aria-pressed="true">即梦 Jimeng</button>
+                    <button type="button" class="model-tab" data-model="通义万相" aria-pressed="false">通义万相</button>
+                    <button type="button" class="model-tab" data-model="OpenAI Image" aria-pressed="false">OpenAI Image</button>
+                    <button type="button" class="model-tab" data-model="Google Imagen" aria-pressed="false">Google Imagen</button>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="imagePrompt">提示词</label>
+                  <textarea id="imagePrompt" rows="5">为公司内部 AI Hub 生成一张简洁的发布海报，突出多模型对话、生图中心、自建智能体三个入口。</textarea>
+                </div>
+                <div class="inline-fields">
+                  <div class="field">
+                    <label for="imageResolution">分辨率</label>
+                    <select class="select" id="imageResolution">
+                      <option>1k</option>
+                      <option>2k</option>
+                      <option>4k</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="imageRatio">宽高比</label>
+                    <select class="select" id="imageRatio">
+                      <option>1:1</option>
+                      <option>16:9</option>
+                      <option>9:16</option>
+                      <option>4:3</option>
+                      <option>3:4</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="inline-fields">
+                  <div class="field">
+                    <label for="imageBatchCount">图像数量</label>
+                    <input id="imageBatchCount" type="number" min="1" max="4" value="1" />
+                  </div>
+                  <div class="field">
+                    <label>渠道兜底</label>
+                    <div class="fallback-status" aria-label="渠道兜底已关闭">
+                      <img class="i0" src="https://api.iconify.design/lucide/shield-off.svg?color=%23b8c7d7&width=18&height=18" alt="" aria-hidden="true" />
+                      已关闭
+                    </div>
+                  </div>
+                </div>
+                <div class="field">
+                  <label>参考图像</label>
+                  <div class="upload-box">
+                    <div>
+                      <strong>上传</strong>
+                      <div>点击上传参考图</div>
+                      <small>JPEG、PNG、WebP，最多 10MB</small>
+                    </div>
+                  </div>
+                </div>
+                <button type="button" class="solid-btn" id="generateBtn">
+                  <span class="generate-btn-label">立即生成</span>
+                </button>
+              </div>
+            </section>
+
+            <section class="panel image-main">
+              <div class="panel-head">
+                <div class="panel-title">本次生成结果</div>
+                <button type="button" class="ghost-btn" id="clearImageFilter">全部记录</button>
+              </div>
+              <div class="current-results empty" id="currentImageResults"></div>
+              <div class="panel-head">
+                <div class="panel-title">最近生成记录</div>
+                <button type="button" class="ghost-btn" id="toggleImageHistoryBtn" aria-expanded="false">展开更多</button>
+              </div>
+              <div class="image-history-list" id="imageHistoryList"></div>
+            </section>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="login-modal" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginTitle" aria-hidden="true">
+      <div class="login-dialog">
+        <div class="login-head">
+          <div>
+            <strong id="loginTitle">钉钉扫码登录</strong>
+          </div>
+          <button type="button" class="icon-btn" id="closeLoginModal" title="关闭登录" aria-label="关闭登录">
+            <img class="i0" src="https://api.iconify.design/lucide/x.svg?color=%23dff7ff&width=18&height=18" alt="" aria-hidden="true" />
+          </button>
+        </div>
+        <div class="login-body">
+          <div class="qr-panel">
+            <img class="qr-code" alt="钉钉登录二维码" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 220'%3E%3Crect width='220' height='220' fill='white'/%3E%3Cpath d='M16 16h58v58H16zM146 16h58v58h-58zM16 146h58v58H16z' fill='%2307111b'/%3E%3Cpath d='M28 28h34v34H28zM158 28h34v34h-34zM28 158h34v34H28z' fill='white'/%3E%3Cpath d='M38 38h14v14H38zM168 38h14v14h-14zM38 168h14v14H38zM88 18h16v16H88zM114 18h12v28h-12zM88 50h44v12H88zM86 82h14v14H86zM112 78h18v18h-18zM144 86h16v14h-16zM178 88h22v12h-22zM88 108h32v14H88zM132 108h14v34h-14zM158 112h42v14h-42zM86 140h16v16H86zM114 146h16v16h-16zM150 148h18v18h-18zM184 146h18v18h-18zM90 176h34v14H90zM136 184h16v18h-16zM164 178h38v14h-38zM102 198h14v12h-14z' fill='%2307111b'/%3E%3Crect x='89' y='89' width='42' height='42' rx='9' fill='%231e79ff'/%3E%3Cpath d='M122 98c-7 16-15 28-28 36 9-2 17-5 25-10-2 4-4 8-7 12 10-4 19-12 26-25-7 3-13 4-20 4 2-5 3-10 4-17z' fill='white'/%3E%3C/svg%3E" />
+            <div class="login-guide">
+              <strong>使用钉钉扫一扫登录</strong>
+              <span>请在手机钉钉中确认授权，登录后将自动进入灵犀 AI Hub。</span>
+            </div>
+          </div>
+          <div class="login-status" id="loginStatus" aria-live="polite">等待钉钉扫码...</div>
+          <div class="login-demo-panel" id="loginDemoPanel">
+            <div class="login-demo-head">
+              <span>演示账号</span>
+              <span>仅用于模拟登录流程</span>
+            </div>
+            <div class="login-user-picker" role="group" aria-label="选择模拟登录用户">
+              <button type="button" class="login-user-option active" data-login-user="liuzhengfeng">
+                <strong>刘正风</strong>
+                <span>出行事业部-研发组-核心系统组</span>
+              </button>
+              <button type="button" class="login-user-option" data-login-user="doudou">
+                <strong>豆豆</strong>
+                <span>出行事业部-出行一部-运营管理部-商户运营组</span>
+              </button>
+            </div>
+            <div class="login-demo-actions">
+              <button type="button" class="ghost-btn" id="simulateScanBtn">模拟扫码</button>
+              <button type="button" class="solid-btn" id="confirmLoginBtn">确认登录</button>
+            </div>
+          </div>
+        </div>
+        <div class="login-foot">
+          <button type="button" class="login-demo-toggle" id="toggleDemoLogin">演示模式</button>
+          <button type="button" class="ghost-btn" id="resetLoginFlow">刷新二维码</button>
+        </div>
+      </div>
+    </div>
+    <div class="image-lightbox" id="imageLightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle" aria-hidden="true">
+      <div class="lightbox-card">
+        <div class="lightbox-image thumb one" id="lightboxImage">生成图片</div>
+        <div class="lightbox-foot">
+          <div>
+            <strong id="lightboxTitle">图片预览</strong>
+            <div class="muted" id="lightboxMeta">模型 · 参数</div>
+          </div>
+          <button type="button" class="ghost-btn" id="closeLightbox">关闭</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const entries = [
+        {
+          id: "model-chat",
+          type: "model",
+          title: "Smart Chat",
+	          desc: "类似 Poe 的统一对话入口，可切换 GPT、千问、豆包等模型。",
+	          tag: "通用对话",
+	          foot: "3 个模型 · 独立历史",
+	          icon: "messages-square",
+	          models: ["GPT-4o", "千问 Qwen-Max", "豆包 Doubao"],
+	          lead: "选择一个大模型，进行普通问答、写作、翻译、代码和资料整理。"
+	        },
+        {
+          id: "image-center",
+          type: "image",
+          title: "生图中心",
+	          desc: "切换不同生图模型生成图片，记录提示词、参数、结果和失败原因。",
+	          tag: "图片生成",
+	          icon: "image-plus",
+	          foot: "4 个厂商 · 生成记录"
+	        },
+        {
+          id: "product-news",
+          type: "agent",
+          title: "产品动态助手",
+	          desc: "汇总产品动态、竞品变化和版本信息，沉淀产品观察记录。",
+	          tag: "自建智能体",
+	          foot: "权限可配置 · 独立历史",
+	          icon: "radar",
+	          models: ["产品动态助手"],
+	          lead: "用于产品动态汇总、竞品信息整理、产品更新摘要。"
+	        },
+        {
+          id: "data-analyst",
+          type: "agent",
+          title: "天玑大师",
+	          desc: "面向报表、指标拆解和经营分析，支持继续历史分析会话。",
+	          tag: "自建智能体",
+	          foot: "权限可配置 · 指标分析",
+	          icon: "chart-column-increasing",
+	          models: ["天玑大师"],
+	          lead: "用于数据口径解释、指标分析、异常原因排查和报表摘要。"
+        }
+	      ];
+
+      const histories = {
+        "model-chat": [
+          ["组件代码与说明文档", "GPT-4o · 刚刚 · 代码 + 文件"],
+          ["上传资料摘要", "千问 Qwen-Max · 今天 · 附件理解"],
+          ["市场活动方案整理", "豆包 Doubao · 昨天 · 表格 + 文案"]
+        ],
+        "product-news": [
+          ["本周竞品功能变化", "产品动态助手 · 今天 · 6 条消息"],
+          ["AI Hub 版本摘要", "产品动态助手 · 昨天 · 9 条消息"]
+        ],
+        "data-analyst": [
+          ["渠道转化率异常分析", "天玑大师 · 今天 · 12 条消息"],
+          ["华东区线索质量复盘", "天玑大师 · 昨天 · 7 条消息"]
+        ]
+      };
+
+      let currentEntry = entries[0];
+      let counters = { visits: 128, chats: 46, images: 12, users: 37, events: 128 };
+      let eventRows = [
+        ["11:32", "林佳彬", "天玑大师", "继续历史会话", "成功"],
+        ["11:28", "周敏", "生图中心", "生成图片", "成功"],
+        ["11:23", "陈浩", "Smart Chat", "发送消息", "成功"],
+        ["11:16", "吴越", "产品动态助手", "进入智能体", "成功"],
+        ["11:05", "赵晴", "产品动态助手", "创建会话", "成功"]
+      ];
+
+      const imageRecords = [
+        ["门户发布海报", "即梦 Jimeng · 1k · 1:1 · 1 张", "one"],
+        ["活动主视觉草图", "通义万相 · 2k · 16:9 · 2 张", "two"],
+	        ["智能体能力说明图", "OpenAI Image · 1k · 9:16 · 1 张", "three"],
+        ["渠道复盘长图", "Google Imagen · 2k · 9:16 · 1 张", "two"],
+        ["产品发布头图", "即梦 Jimeng · 1k · 16:9 · 2 张", "one"],
+        ["培训课件封面", "通义万相 · 1k · 4:3 · 1 张", "three"]
+      ];
+      let currentImageBatch = [];
+      let isImageGenerating = false;
+      let imageHistoryExpanded = false;
+      let imageGenerationTimer = null;
+
+      const entryGrid = document.getElementById("entryGrid");
+      const views = document.querySelectorAll(".view");
+      const navButtons = document.querySelectorAll("[data-view-target]");
+      const toast = document.getElementById("toast");
+      const mockLoginUsers = {
+        liuzhengfeng: {
+          name: "刘正风",
+          dept: "出行事业部-研发组-核心系统组",
+          avatar: "刘"
+        },
+        doudou: {
+          name: "豆豆",
+          dept: "出行事业部-出行一部-运营管理部-商户运营组",
+          avatar: "豆"
+        }
+      };
+      let selectedLoginUser = "liuzhengfeng";
+      let loginStep = "waiting";
+      let loggedInUser = null;
+
+      function showToast(text) {
+        toast.textContent = text;
+        toast.classList.add("show");
+        clearTimeout(showToast.timer);
+        showToast.timer = setTimeout(() => toast.classList.remove("show"), 1800);
+      }
+
+      function setLoginStep(step) {
+        loginStep = step;
+        const labels = {
+          waiting: "等待钉钉扫码...",
+          scanned: `已扫码，等待 ${mockLoginUsers[selectedLoginUser].name} 在钉钉确认`,
+          authorized: "授权成功，正在进入门户"
+        };
+        document.getElementById("loginStatus").textContent = labels[step];
+      }
+
+      function renderLoginUser() {
+        const authBox = document.getElementById("authBox");
+        const avatar = document.getElementById("loginAvatar");
+        const name = document.getElementById("loginUserName");
+        const dept = document.getElementById("loginUserDept");
+        authBox.classList.toggle("logged-in", Boolean(loggedInUser));
+        if (loggedInUser) {
+          avatar.textContent = loggedInUser.avatar;
+          name.textContent = loggedInUser.name;
+          dept.textContent = loggedInUser.dept;
+          document.getElementById("loginTrigger").setAttribute("aria-label", `${loggedInUser.name}，点击切换钉钉账号`);
+        } else {
+          avatar.innerHTML = icon("scan-line", "07111b", 20);
+          name.textContent = "钉钉扫码登录";
+          dept.textContent = "";
+          document.getElementById("loginTrigger").setAttribute("aria-label", "钉钉扫码登录");
+        }
+      }
+
+      function openLoginModal() {
+        document.getElementById("loginModal").classList.add("show");
+        document.getElementById("loginModal").setAttribute("aria-hidden", "false");
+        setLoginStep("waiting");
+      }
+
+      function closeLoginModal() {
+        const modal = document.getElementById("loginModal");
+        modal.classList.remove("show", "demo-open");
+        modal.setAttribute("aria-hidden", "true");
+        document.getElementById("toggleDemoLogin").textContent = "演示模式";
+      }
+
+      function toggleDemoLogin() {
+        const modal = document.getElementById("loginModal");
+        const isOpen = modal.classList.toggle("demo-open");
+        document.getElementById("toggleDemoLogin").textContent = isOpen ? "收起演示" : "演示模式";
+      }
+
+      function selectLoginUser(userId) {
+        selectedLoginUser = userId;
+        document.querySelectorAll(".login-user-option").forEach((button) => {
+          button.classList.toggle("active", button.dataset.loginUser === userId);
+        });
+        if (loginStep === "scanned") setLoginStep("scanned");
+      }
+
+      function confirmMockLogin() {
+        if (loginStep === "waiting") {
+          setLoginStep("scanned");
+          return;
+        }
+        setLoginStep("authorized");
+        loggedInUser = mockLoginUsers[selectedLoginUser];
+        renderLoginUser();
+        showToast(`${loggedInUser.name} 已登录`);
+        setTimeout(closeLoginModal, 650);
+      }
+
+      function logoutMockUser() {
+        loggedInUser = null;
+        renderLoginUser();
+        showToast("已退出登录");
+      }
+
+      function escapeHtml(value) {
+        return String(value)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      }
+
+      function showView(id) {
+        views.forEach((view) => view.classList.toggle("active", view.id === id));
+        document.querySelector(".app").classList.toggle("subpage", id !== "home");
+        if (id === "home") {
+          document.querySelector(".app").classList.remove("sidebar-collapsed");
+          const button = document.getElementById("sidebarCollapseBtn");
+          button.setAttribute("aria-label", "收起侧边栏");
+          button.setAttribute("title", "收起侧边栏");
+          button.innerHTML = icon("panel-left-close", "dff7ff", 18);
+          setActiveSidebarEntry(null);
+        }
+      }
+
+      function setActiveSidebarEntry(entryId) {
+        document.querySelectorAll(".sidebar-entry").forEach((button) => {
+          button.classList.toggle("active", button.dataset.entryShortcut === entryId);
+        });
+      }
+
+	      function icon(name, color = "dff7ff", size = 22) {
+	        return `<img class="i0" src="https://api.iconify.design/lucide/${name}.svg?color=%23${color}&width=${size}&height=${size}" alt="" aria-hidden="true" />`;
+	      }
+
+      function recordEvent(entry, action) {
+        counters.visits += 1;
+        counters.events += 1;
+        const time = new Date().toTimeString().slice(0, 5);
+        eventRows.unshift([time, "林佳彬", entry, action, "成功"]);
+        eventRows = eventRows.slice(0, 8);
+        renderMetrics();
+        renderEvents();
+        renderRanking();
+      }
+
+      function renderMetrics() {
+        const ids = {
+          metricVisits: counters.visits,
+          metricChats: counters.chats,
+          metricImages: counters.images,
+          statEvents: counters.events,
+          statUsers: counters.users
+        };
+        Object.entries(ids).forEach(([id, value]) => {
+          const node = document.getElementById(id);
+          if (node) node.textContent = value;
+        });
+      }
+
+      function renderEntries() {
+        entryGrid.innerHTML = entries
+          .filter((entry) => entry.id !== "model-chat")
+          .map((entry) => {
+            const cls = entry.type === "model" ? "primary" : entry.type === "image" ? "image-entry" : "";
+	            return `
+	              <button type="button" class="entry ${cls}" data-entry-id="${entry.id}">
+	                <span class="entry-label">
+	                  <span class="entry-main">
+	                    <span class="entry-icon">${icon(entry.icon || "bot")}</span>
+	                    <span>
+	                      <h2>${entry.title}</h2>
+	                      <p>${entry.desc}</p>
+	                    </span>
+	                  </span>
+	                  <span class="tag">${entry.tag}</span>
+	                </span>
+                <span class="entry-foot"><span>${entry.foot}</span><span>进入</span></span>
+              </button>
+            `;
+          })
+          .join("");
+
+        entryGrid.querySelectorAll(".entry").forEach((button) => {
+          button.addEventListener("click", () => {
+            const entry = entries.find((item) => item.id === button.dataset.entryId);
+            if (entry.type === "help") {
+              recordEvent(entry.title, "查看帮助中心入口");
+              showToast("帮助中心一期仅展示入口");
+              return;
+            }
+            if (entry.type === "image") {
+              recordEvent(entry.title, "进入生图中心");
+              renderImages();
+              setActiveSidebarEntry(entry.id);
+              showView("image");
+              return;
+            }
+            openChat(entry);
+          });
+        });
+      }
+
+      function activateEntryById(entryId) {
+        const entry = entries.find((item) => item.id === entryId);
+        if (!entry) return;
+        if (entry.type === "help") {
+          recordEvent(entry.title, "查看帮助中心入口");
+          showToast("帮助中心一期仅展示入口");
+          return;
+        }
+        if (entry.type === "image") {
+          recordEvent(entry.title, "进入生图中心");
+          renderImages();
+          setActiveSidebarEntry(entry.id);
+          showView("image");
+          return;
+        }
+        openChat(entry);
+      }
+
+      function openChat(entry) {
+        currentEntry = entry;
+	        document.getElementById("chatType").textContent = entry.type === "model" ? "大模型对话" : "自建智能体";
+        document.getElementById("workspaceTitle").textContent = entry.title;
+        document.getElementById("workspaceLead").textContent = entry.lead;
+        document.getElementById("modelSelect").innerHTML = entry.models.map((model) => `<option>${model}</option>`).join("");
+        renderHistory(entry.id);
+        renderChat(entry);
+	        recordEvent(entry.title, entry.type === "model" ? "进入 Smart Chat" : "进入智能体");
+        setActiveSidebarEntry(entry.id);
+        showView("chat");
+      }
+
+      function renderHistory(entryId) {
+        const list = histories[entryId] || [];
+        document.getElementById("historyList").innerHTML = list
+          .map((item, index) => `
+            <button type="button" class="history-item ${index === 0 ? "active" : ""}" data-history-index="${index}">
+              <strong>${item[0]}</strong>
+              <span>${item[1]}</span>
+            </button>
+          `)
+          .join("");
+
+        document.querySelectorAll(".history-item").forEach((button) => {
+          button.addEventListener("click", () => {
+            document.querySelectorAll(".history-item").forEach((item) => item.classList.remove("active"));
+            button.classList.add("active");
+            document.getElementById("activeConversationTitle").textContent = button.querySelector("strong").textContent;
+            recordEvent(currentEntry.title, "继续历史会话");
+            showToast("已切换到历史会话");
+          });
+        });
+
+        document.getElementById("activeConversationTitle").textContent = list[0]?.[0] || "新对话";
+      }
+
+      function getModelMeta(model) {
+        if (model.includes("千问")) return { className: "qwen", label: "Q", name: "千问 Qwen-Max" };
+        if (model.includes("豆包")) return { className: "doubao", label: "豆", name: "豆包 Doubao" };
+        return { className: "gpt", label: "G", name: "GPT-4o" };
+      }
+
+      function renderSmartChatDemo() {
+        const csv = [
+          "渠道,点击量,有效线索,转化率,建议",
+          "搜索,12840,326,2.54%,保留预算",
+          "信息流,28410,118,0.42%,优化定向",
+          "私域,6900,204,2.96%,扩大复用"
+        ].join("\n");
+        const csvHref = `data:text/csv;charset=utf-8,${encodeURIComponent(csv)}`;
+        return `
+          <div class="message assistant rich">
+            <div class="ai-reply-head">
+              <span class="model-avatar gpt">G</span>
+              <span><strong>GPT-4o</strong><span>能力概览</span></span>
+            </div>
+            <div>Smart Chat 可以在同一条对话里处理多种内容形态，适合普通问答、代码、文件、表格和附件理解。</div>
+            <div class="capability-row">
+              <span class="capability-chip">代码生成</span>
+              <span class="capability-chip">文件生成</span>
+              <span class="capability-chip">附件总结</span>
+              <span class="capability-chip">表格输出</span>
+              <span class="capability-chip">多模型切换</span>
+            </div>
+          </div>
+          <div class="message user">帮我生成一个可复用的 React 按钮组件，并输出一份使用说明文档。</div>
+          <div class="message assistant rich">
+            <div class="ai-reply-head">
+              <span class="model-avatar qwen">Q</span>
+              <span><strong>千问 Qwen-Max</strong><span>代码生成 · 可复制</span></span>
+            </div>
+            <details class="thinking-panel" open>
+              <summary>思考过程</summary>
+              <ol>
+                <li>先抽象组件入参，保留 variant 和点击事件。</li>
+                <li>输出 TypeScript 代码，便于业务项目直接接入。</li>
+                <li>保留后续扩展点，可继续生成测试、Storybook 或样式文件。</li>
+              </ol>
+            </details>
+            <div>已生成组件代码。代码块右上角支持复制，方便直接粘贴到项目里。</div>
+            <div class="code-block">
+              <div class="code-head">
+                <span>Button.tsx · React · TypeScript</span>
+                <button type="button" class="copy-code-btn">${icon("copy", "dff7ff", 14)}复制代码</button>
+              </div>
+              <pre><code>type ButtonProps = {
+  children: React.ReactNode;
+  variant?: "primary" | "ghost";
+  onClick?: () =&gt; void;
+};
+
+export function Button({ children, variant = "primary", onClick }: ButtonProps) {
+  return (
+    &lt;button className={"btn btn-" + variant} onClick={onClick}&gt;
+      {children}
+    &lt;/button&gt;
+  );
+}</code></pre>
+            </div>
+          </div>
+          <div class="message user">再读取我上传的 Brief 和数据表，整理成活动复盘摘要。</div>
+          <div class="message assistant rich">
+            <div class="ai-reply-head">
+              <span class="model-avatar doubao">豆</span>
+              <span><strong>豆包 Doubao</strong><span>附件理解 · 表格输出 · 文件生成</span></span>
+            </div>
+            <details class="thinking-panel">
+              <summary>查看分析步骤</summary>
+              <ol>
+                <li>读取 Brief 中的目标、预算和渠道策略。</li>
+                <li>合并 Excel 中点击量、有效线索和转化率字段。</li>
+                <li>按渠道生成复盘表，并模拟输出 CSV 下载链接。</li>
+              </ol>
+            </details>
+            <div class="summary-card">
+              <strong>附件理解结果</strong>
+              <span>已识别 2 个附件：市场活动Brief.pdf、上周数据.xlsx</span>
+            </div>
+            <table class="summary-table">
+              <thead>
+                <tr><th>模块</th><th>摘要</th><th>后续动作</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>目标</td><td>提升新客线索质量，控制渠道获客成本。</td><td>拆分渠道 ROI</td></tr>
+                <tr><td>数据</td><td>搜索渠道转化率最高，信息流点击量高但有效线索偏低。</td><td>输出异常清单</td></tr>
+                <tr><td>文件</td><td>已整理 CSV 结果文件，包含渠道、点击量、有效线索、转化率和建议。</td><td>下载 CSV</td></tr>
+              </tbody>
+            </table>
+            <div class="csv-download-card">
+              <span class="file-icon-box">${icon("table", "f4c96a", 20)}</span>
+              <span><strong>activity-review.csv</strong><span>渠道复盘数据 · CSV · 4 行</span></span>
+              <a class="csv-download-link" href="${csvHref}" download="activity-review.csv">下载 CSV</a>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderChat(entry) {
+        if (entry.type === "model") {
+          document.getElementById("chatBody").innerHTML = renderSmartChatDemo();
+          return;
+        }
+        const opening =
+          `当前进入的是“${entry.title}”。这个入口和 Smart Chat、生图中心并列，历史记录独立管理。`;
+        document.getElementById("chatBody").innerHTML = `
+          <div class="message assistant">${opening}</div>
+          <div class="message user">帮我整理一下今天需要关注的重点。</div>
+          <div class="message assistant">可以。我会基于当前入口的能力处理，并把这次内容保存在当前入口的历史记录里。</div>
+        `;
+      }
+
+      function safeFileName(value) {
+        return String(value || "conversation")
+          .replace(/[\\/:*?"<>|]+/g, "_")
+          .replace(/\s+/g, "-")
+          .slice(0, 48) || "conversation";
+      }
+
+      function buildConversationMarkdown() {
+        const title = document.getElementById("activeConversationTitle").textContent.trim() || "未命名对话";
+        const model = document.getElementById("modelSelect").value || "未选择模型";
+        const exportedAt = new Date().toLocaleString("zh-CN", { hour12: false });
+        const attachments = Array.from(document.querySelectorAll("#chatFileChips.show .file-chip"))
+          .map((chip) => chip.textContent.trim())
+          .filter(Boolean);
+        const messages = Array.from(document.querySelectorAll("#chatBody .message"))
+          .map((message, index) => {
+            const role = message.classList.contains("user") ? "用户" : "助手";
+            const text = message.textContent.trim() || "_空消息_";
+            return `## ${index + 1}. ${role}\n\n${text}`;
+          })
+          .join("\n\n");
+
+        return [
+          `# ${title}`,
+          "",
+          `- 入口：${currentEntry.title}`,
+          `- 类型：${currentEntry.type === "model" ? "Smart Chat" : "自建智能体"}`,
+          `- 模型：${model}`,
+          `- 导出时间：${exportedAt}`,
+          attachments.length ? `- 附件：${attachments.join("、")}` : "",
+          "",
+          "---",
+          "",
+          messages || "_暂无对话内容_",
+          ""
+        ]
+          .filter((line, index, lines) => line || lines[index - 1] !== "")
+          .join("\n");
+      }
+
+      function exportCurrentConversation() {
+        const title = document.getElementById("activeConversationTitle").textContent.trim() || currentEntry.title;
+        const markdown = buildConversationMarkdown();
+        const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `${safeFileName(title)}.md`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        recordEvent(currentEntry.title, "导出聊天记录");
+        showToast("已导出当前聊天记录");
+      }
+
+      function renderImages() {
+        const currentNode = document.getElementById("currentImageResults");
+        document.querySelector(".image-main").classList.toggle("history-expanded", imageHistoryExpanded);
+        currentNode.classList.toggle("loading", isImageGenerating);
+        if (isImageGenerating) {
+          currentNode.classList.add("empty");
+          currentNode.innerHTML = `
+            <div class="generation-loading">
+              <div class="loading-copy">
+                <div class="loading-mark" aria-hidden="true"></div>
+                <strong>正在生成图片</strong>
+                <span>模型调用中，请稍候...</span>
+              </div>
+            </div>
+          `;
+        } else if (currentImageBatch.length === 0) {
+          currentNode.classList.add("empty");
+          currentNode.innerHTML = `
+            <div class="empty-generation">
+              <div>
+                <strong>本次会话还没有生成图片</strong>
+                <span>填写提示词，选择模型、比例、分辨率和数量后立即生成。</span>
+              </div>
+            </div>
+          `;
+        } else {
+          currentNode.classList.remove("empty");
+          currentNode.innerHTML = currentImageBatch
+            .map((record, index) => imageCardTemplate(record, index, true))
+            .join("");
+        }
+
+        const historyToggle = document.getElementById("toggleImageHistoryBtn");
+        const visibleHistory = imageHistoryExpanded ? imageRecords : imageRecords.slice(0, 3);
+        historyToggle.textContent = imageHistoryExpanded ? "收起" : "展开更多";
+        historyToggle.setAttribute("aria-expanded", String(imageHistoryExpanded));
+        historyToggle.style.visibility = imageRecords.length > 3 ? "visible" : "hidden";
+
+        document.getElementById("imageHistoryList").innerHTML = visibleHistory
+          .map((record) => `
+            <div class="image-history-item">
+              <div>
+                <strong>${record[0]}</strong>
+                <span>${record[1]}</span>
+              </div>
+              <span>查看</span>
+            </div>
+          `)
+          .join("");
+
+        document.querySelectorAll(".download-image").forEach((button) => {
+          button.addEventListener("click", () => downloadImageRecord(currentImageBatch[Number(button.dataset.index)]));
+        });
+        document.querySelectorAll(".preview-image").forEach((button) => {
+          button.addEventListener("click", () => previewImageRecord(currentImageBatch[Number(button.dataset.index)]));
+        });
+      }
+
+      function imageCardTemplate(record, index, featured) {
+        return `
+          <article class="image-card ${featured ? "featured" : ""}">
+            <div class="thumb ${record[2]}">${record[0]}</div>
+            <div class="image-meta">
+              <strong>${record[0]}</strong>
+              <span>${record[1]}</span>
+	              <div class="image-actions">
+	                <button type="button" class="icon-btn download-image" data-index="${index}" title="下载图片" aria-label="下载图片">${icon("download")}</button>
+	                <button type="button" class="icon-btn preview-image" data-index="${index}" title="查看大图" aria-label="查看大图">${icon("expand")}</button>
+	              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      function downloadImageRecord(record) {
+        if (!record) return;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800"><rect width="1200" height="800" fill="#263241"/><text x="80" y="130" fill="#fffdf7" font-size="48" font-family="Arial">${record[0]}</text><text x="80" y="210" fill="#f2c15f" font-size="28" font-family="Arial">${record[1]}</text></svg>`;
+        const blob = new Blob([svg], { type: "image/svg+xml" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `${record[0]}.svg`;
+        link.click();
+        URL.revokeObjectURL(url);
+        recordEvent("生图中心", "下载图片");
+        showToast("已触发图片下载");
+      }
+
+      function previewImageRecord(record) {
+        if (!record) return;
+        const lightbox = document.getElementById("imageLightbox");
+        const image = document.getElementById("lightboxImage");
+        image.className = `lightbox-image thumb ${record[2]}`;
+        image.textContent = record[0];
+        document.getElementById("lightboxTitle").textContent = record[0];
+        document.getElementById("lightboxMeta").textContent = record[1];
+        lightbox.classList.add("show");
+        lightbox.setAttribute("aria-hidden", "false");
+      }
+
+      async function copyTextToClipboard(text) {
+        if (navigator.clipboard?.writeText) {
+          try {
+            await navigator.clipboard.writeText(text);
+            return;
+          } catch (error) {
+            // Fall through to the textarea fallback for restricted browser contexts.
+          }
+        }
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.setAttribute("readonly", "");
+        textarea.style.position = "fixed";
+        textarea.style.left = "-9999px";
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand("copy");
+        textarea.remove();
+      }
+
+      function renderLegacyImages() {
+        const legacy = document.getElementById("imageResults");
+        if (!legacy) return;
+        legacy.innerHTML = imageRecords
+          .map((record, index) => `
+            <article class="image-card">
+              <div class="thumb ${record[2]}">${record[0]}</div>
+              <div class="image-meta">
+                <strong>${record[0]}</strong>
+                <span>${record[1]}</span>
+	                <div class="image-actions">
+	                  <button type="button" class="icon-btn download-image" data-index="${index}" title="下载图片" aria-label="下载图片">${icon("download")}</button>
+	                  <button type="button" class="icon-btn" title="放大预览" aria-label="放大预览">${icon("expand")}</button>
+	                </div>
+              </div>
+            </article>
+          `)
+          .join("");
+
+        document.querySelectorAll(".download-image").forEach((button) => {
+          button.addEventListener("click", () => {
+            const record = imageRecords[Number(button.dataset.index)];
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800"><rect width="1200" height="800" fill="#263241"/><text x="80" y="130" fill="#fffdf7" font-size="48" font-family="Arial">${record[0]}</text><text x="80" y="210" fill="#f2c15f" font-size="28" font-family="Arial">${record[1]}</text></svg>`;
+            const blob = new Blob([svg], { type: "image/svg+xml" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `${record[0]}.svg`;
+            link.click();
+            URL.revokeObjectURL(url);
+            recordEvent("生图中心", "下载图片");
+            showToast("已触发图片下载");
+          });
+        });
+      }
+
+      function renderEvents() {
+        if (!document.getElementById("eventTable")) return;
+        document.getElementById("eventTable").innerHTML = eventRows
+          .map((row) => `
+            <tr>
+              <td>${row[0]}</td>
+              <td>${row[1]}</td>
+              <td>${row[2]}</td>
+              <td>${row[3]}</td>
+              <td>${row[4]}</td>
+            </tr>
+          `)
+          .join("");
+      }
+
+      function renderRanking() {
+        if (!document.getElementById("rankingBars")) return;
+        const ranking = [
+          ["Smart Chat", 92],
+          ["天玑大师", 76],
+          ["生图中心", 64],
+          ["产品动态助手", 48]
+        ];
+        document.getElementById("rankingBars").innerHTML = ranking
+          .map((item) => `
+            <div class="bar">
+              <div class="bar-top"><span>${item[0]}</span><strong>${item[1]}</strong></div>
+              <div class="track"><div class="fill" style="width:${item[1]}%"></div></div>
+            </div>
+          `)
+          .join("");
+      }
+
+      function renderHomeGreeting() {
+        const hour = new Date().getHours();
+        const greeting = hour < 12 ? "上午好" : hour < 18 ? "下午好" : "晚上好";
+        document.getElementById("homeTitle").textContent = `${greeting}，即刻开始对话`;
+      }
+
+      navButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          const target = button.dataset.viewTarget;
+          if (target) {
+            recordEvent("工作台", "打开页面");
+            showView(target);
+          }
+        });
+      });
+
+      document.getElementById("sidebarCollapseBtn").addEventListener("click", () => {
+        const app = document.querySelector(".app");
+        const button = document.getElementById("sidebarCollapseBtn");
+        const collapsed = app.classList.toggle("sidebar-collapsed");
+        button.setAttribute("aria-label", collapsed ? "展开侧边栏" : "收起侧边栏");
+        button.setAttribute("title", collapsed ? "展开侧边栏" : "收起侧边栏");
+        button.innerHTML = collapsed
+          ? icon("panel-left-open", "dff7ff", 18)
+          : icon("panel-left-close", "dff7ff", 18);
+      });
+
+      document.getElementById("loginTrigger").addEventListener("click", openLoginModal);
+      document.getElementById("logoutBtn").addEventListener("click", logoutMockUser);
+      document.getElementById("closeLoginModal").addEventListener("click", closeLoginModal);
+      document.getElementById("resetLoginFlow").addEventListener("click", () => setLoginStep("waiting"));
+      document.getElementById("toggleDemoLogin").addEventListener("click", toggleDemoLogin);
+      document.getElementById("simulateScanBtn").addEventListener("click", () => setLoginStep("scanned"));
+      document.getElementById("confirmLoginBtn").addEventListener("click", confirmMockLogin);
+      document.querySelectorAll(".login-user-option").forEach((button) => {
+        button.addEventListener("click", () => selectLoginUser(button.dataset.loginUser));
+      });
+      document.getElementById("loginModal").addEventListener("click", (event) => {
+        if (event.target.id === "loginModal") closeLoginModal();
+      });
+
+      document.getElementById("helpCenterBtn").addEventListener("click", () => {
+        recordEvent("帮助中心", "查看帮助中心入口");
+        showToast("帮助中心一期仅展示入口");
+      });
+
+      document.querySelectorAll("[data-entry-shortcut]").forEach((button) => {
+        button.addEventListener("click", () => activateEntryById(button.dataset.entryShortcut));
+      });
+
+      document.getElementById("homeChatSend").addEventListener("click", () => {
+        const value = document.getElementById("homeChatInput").value.trim();
+        const selectedModel = document.getElementById("homeModelSelect").value;
+        openChat(entries.find((entry) => entry.id === "model-chat"));
+        const modelSelect = document.getElementById("modelSelect");
+        if (Array.from(modelSelect.options).some((option) => option.value === selectedModel)) {
+          modelSelect.value = selectedModel;
+        }
+        if (value) {
+          document.getElementById("chatInput").value = value;
+          showToast("已进入常规 LLM Chat，可继续发送");
+        }
+      });
+
+      document.getElementById("homeAttachBtn").addEventListener("click", () => {
+        document.getElementById("homeFileChips").classList.toggle("show");
+        showToast("已添加演示文件");
+      });
+
+      document.getElementById("chatAttachBtn").addEventListener("click", () => {
+        document.getElementById("chatFileChips").classList.toggle("show");
+        showToast("已添加对话附件");
+      });
+
+      document.getElementById("exportConversationBtn").addEventListener("click", exportCurrentConversation);
+
+      document.getElementById("homeChatInput").addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && !event.shiftKey) {
+          event.preventDefault();
+          document.getElementById("homeChatSend").click();
+        }
+      });
+
+      document.getElementById("sendBtn").addEventListener("click", () => {
+        const input = document.getElementById("chatInput");
+        const value = input.value.trim() || "请继续分析这个问题。";
+        const body = document.getElementById("chatBody");
+        const model = document.getElementById("modelSelect").value || currentEntry.models?.[0] || "GPT-4o";
+        const modelMeta = getModelMeta(model);
+        body.insertAdjacentHTML("beforeend", `<div class="message user">${escapeHtml(value)}</div>`);
+        body.insertAdjacentHTML("beforeend", `
+          <div class="message assistant rich">
+            <div class="ai-reply-head">
+              <span class="model-avatar ${modelMeta.className}">${modelMeta.label}</span>
+              <span><strong>${modelMeta.name}</strong><span>当前模型回复</span></span>
+            </div>
+            <div>已收到。此请求已加入“${currentEntry.title}”入口的当前历史。</div>
+          </div>
+        `);
+        input.value = "";
+        counters.chats += 1;
+        recordEvent(currentEntry.title, "发送消息");
+        body.scrollTop = body.scrollHeight;
+        showToast("消息已加入当前入口历史");
+      });
+
+      document.getElementById("chatBody").addEventListener("click", async (event) => {
+        const button = event.target.closest(".copy-code-btn");
+        if (!button) return;
+        const code = button.closest(".code-block")?.querySelector("code")?.textContent || "";
+        if (!code.trim()) return;
+        try {
+          await copyTextToClipboard(code);
+          showToast("代码已复制");
+        } catch (error) {
+          showToast("复制失败，请手动选择代码");
+        }
+      });
+
+      document.getElementById("newConversationBtn").addEventListener("click", () => {
+        const title = `新会话 ${new Date().toTimeString().slice(0, 5)}`;
+        histories[currentEntry.id] = histories[currentEntry.id] || [];
+        histories[currentEntry.id].unshift([title, `${document.getElementById("modelSelect").value} · 刚刚 · 0 条消息`]);
+        renderHistory(currentEntry.id);
+        renderChat(currentEntry);
+        recordEvent(currentEntry.title, "创建会话");
+        showToast("已创建新会话");
+      });
+
+      document.querySelectorAll(".model-tab").forEach((button) => {
+        button.addEventListener("click", () => {
+          document.querySelectorAll(".model-tab").forEach((item) => {
+            item.classList.remove("active");
+            item.setAttribute("aria-pressed", "false");
+          });
+          button.classList.add("active");
+          button.setAttribute("aria-pressed", "true");
+          recordEvent("生图中心", `切换模型：${button.dataset.model}`);
+        });
+      });
+
+      document.getElementById("generateBtn").addEventListener("click", () => {
+        if (isImageGenerating) return;
+        const model = document.querySelector(".model-tab.active").dataset.model;
+        const resolution = document.getElementById("imageResolution").value;
+        const ratio = document.getElementById("imageRatio").value;
+        const count = Math.max(1, Math.min(4, Number(document.getElementById("imageBatchCount").value || 1)));
+        const generateBtn = document.getElementById("generateBtn");
+        isImageGenerating = true;
+        generateBtn.disabled = true;
+        generateBtn.classList.add("is-loading");
+        generateBtn.innerHTML = `<span class="loading-spinner" aria-hidden="true"></span><span class="generate-btn-label">生成中...</span>`;
+        renderImages();
+        showToast("图片生成中...");
+        clearTimeout(imageGenerationTimer);
+        imageGenerationTimer = setTimeout(() => {
+          const fills = ["one", "two", "three", "one"];
+          const batch = [];
+          for (let i = count; i >= 1; i -= 1) {
+            batch.unshift([`本次生成 ${i}`, `${model} · ${resolution} · ${ratio} · ${count} 张`, fills[(i - 1) % fills.length]]);
+          }
+          currentImageBatch = batch;
+          imageRecords.unshift(...batch);
+          counters.images += count;
+          isImageGenerating = false;
+          generateBtn.disabled = false;
+          generateBtn.classList.remove("is-loading");
+          generateBtn.innerHTML = `<span class="generate-btn-label">立即生成</span>`;
+          renderImages();
+          recordEvent("生图中心", "生成图片");
+          showToast(`已生成 ${count} 张图片，并加入生成记录`);
+        }, 1100);
+      });
+
+      document.getElementById("clearImageFilter").addEventListener("click", () => {
+        renderImages();
+        recordEvent("生图中心", "查看全部生成记录");
+        showToast("显示全部生成记录");
+      });
+
+      document.getElementById("toggleImageHistoryBtn").addEventListener("click", () => {
+        imageHistoryExpanded = !imageHistoryExpanded;
+        renderImages();
+        recordEvent("生图中心", imageHistoryExpanded ? "展开生成历史" : "收起生成历史");
+      });
+
+      document.getElementById("closeLightbox").addEventListener("click", () => {
+        document.getElementById("imageLightbox").classList.remove("show");
+        document.getElementById("imageLightbox").setAttribute("aria-hidden", "true");
+      });
+
+      document.getElementById("imageLightbox").addEventListener("click", (event) => {
+        if (event.target.id === "imageLightbox") {
+          document.getElementById("closeLightbox").click();
+        }
+      });
+
+      renderEntries();
+      renderHomeGreeting();
+      renderLoginUser();
+      renderMetrics();
+      renderImages();
+      renderEvents();
+      renderRanking();
+    </script>
+  </body>
+</html>
